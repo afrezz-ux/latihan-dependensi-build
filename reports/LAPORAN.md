@@ -71,9 +71,10 @@ Docker tidak terpasang lokal, jadi build lokal belum dapat dilakukan. Job `docke
 
 `main` dilindungi: perubahan harus melalui PR dan status keempat job diwajibkan; admin juga tunduk pada aturan. PR studi tugas akhir sengaja gagal pada build karena syntax error lalu diperbaiki pada branch yang sama:
 
-- PR: [latihan CI gagal lalu diperbaiki](https://github.com/afrezz-ux/latihan-dependensi-build/pull/1)
-- Run gagal: tautan Actions akan dicatat setelah PR diuji.
-- Run hijau setelah perbaikan: tautan Actions akan dicatat setelah PR diperbaiki.
+- PR: [latihan CI gagal lalu diperbaiki](https://github.com/afrezz-ux/latihan-dependensi-build/pull/4)
+- Run gagal: [GitHub Actions](https://github.com/afrezz-ux/latihan-dependensi-build/actions/runs/50205630793)
+- Build gagal pada `node --check`; job `test`, `security-audit`, dan `docker-build` dilewati karena masing-masing menunggu `build`.
+- Run hijau setelah perbaikan: tautan Actions akan dicatat setelah perbaikan di-push.
 
 **Refleksi:** `security-audit` menunggu build agar quality gate lanjutan berjalan hanya pada source yang lolos tahap dasar; trade-off-nya, audit juga tertunda saat build rusak. Concurrency menghemat runner dan memastikan perubahan terbaru yang diuji tidak tertukar dengan run lama.
 
