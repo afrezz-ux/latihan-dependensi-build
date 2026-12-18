@@ -1,0 +1,79 @@
+name: CI - Dependency and Build Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Build
+        run: npm run build
+
+  test:
+    name: test
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Run tests
+        run: npm test
+
+  security-audit:
+    name: security-audit
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Audit production dependency tree
+        run: npm audit --audit-level=low
+      - name: Audit isolated example services
+        run: |
+          npm audit --prefix examples/service-a --audit-level=low
+          npm audit --prefix examples/service-b --audit-level=low
+
+  docker-build:
+    name: docker-build
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build multi-stage image
+        run: docker build --tag latihan-app:${{ github.sha }} .
+      - name: Build isolated dependency service images
+        run: |
+          docker build --tag dependency-service-a:${{ github.sha }} ./examples/service-a
+          docker build --tag dependency-service-b:${{ github.sha }} ./examples/service-b

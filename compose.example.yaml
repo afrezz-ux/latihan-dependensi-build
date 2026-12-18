@@ -1,0 +1,12 @@
+services:
+  service-a:
+    build:
+      context: ./examples/service-a
+    ports:
+      - "3001:3000"
+
+  service-b:
+    build:
+      context: ./examples/service-b
+    ports:
+      - "3002:3000"
