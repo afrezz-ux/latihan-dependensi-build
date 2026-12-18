@@ -4,7 +4,7 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 
 app.get('/', (_request, response) => {
-  response.json({ message: 'Latihan Dependensi & Build', status: 'ok' });
+  response.json({ message: 'Latihan Dependensi & Build', status: 'ok');
 });
 
 if (require.main === module) {
