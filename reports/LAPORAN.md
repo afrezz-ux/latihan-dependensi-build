@@ -1,5 +1,9 @@
 # Laporan: Pengelolaan Dependensi dan Build
 
+**Nama:** Afreiza Danda Alfalah
+
+**NIM:** E41250276
+
 ## 1. Tujuan
 
 Melatih pengelolaan manifest dan lockfile npm, reproducible install, pin versi, audit keamanan, Docker multi-stage, dan CI/CD. Studi kasus membahas konflik versi, diagnosis build yang tidak reproducible, serta perbaikan dependency rentan.
@@ -82,7 +86,7 @@ Docker tidak terpasang lokal, jadi build lokal belum dapat dilakukan. Job `docke
 
 ### Studi Kasus 1 — Dependency Hell
 
-Service A memakai Express `4.22.3`; Service B memakai Express `5.3.0`. Keduanya memiliki lockfile, `node_modules`, dan image terpisah. [Diagram dan keputusan isolasi](../docs/dependencies.md) menjelaskan trade-off. `compose.example.yaml` dan Dockerfile per service menjadi bukti konfigurasi.
+Service A memakai Express `4.22.3`; Service B memakai Express `5.3.0`. Keduanya memiliki lockfile, `node_modules`, dan image terpisah. [Diagram dan keputusan isolasi](https://github.com/afrezz-ux/latihan-dependensi-build/blob/main/docs/dependencies.md) menjelaskan trade-off. `compose.example.yaml` dan Dockerfile per service menjadi bukti konfigurasi.
 
 ### Studi Kasus 2 — Build Tidak Reproducible
 
@@ -92,14 +96,36 @@ Service A memakai Express `4.22.3`; Service B memakai Express `5.3.0`. Keduanya 
 4. Cache npm dihitung dari lockfile oleh `setup-node`.
 5. Environment yang memengaruhi aplikasi terbatas pada `PORT` dan `NODE_ENV`, keduanya memiliki nilai/default terdokumentasi.
 
-Perbaikan dan hasil checksum ada di [laporan reproducibility](../docs/reproducibility.md). CI final hijau memvalidasi build pada versi Node yang dipin.
+Perbaikan dan hasil checksum ada di [laporan reproducibility](https://github.com/afrezz-ux/latihan-dependensi-build/blob/main/docs/reproducibility.md). CI final hijau memvalidasi build pada versi Node yang dipin.
 
 ### Studi Kasus 3 — Dependensi Usang dan Rentan
 
-Tabel severity awal, perubahan versi, alasan tidak memakai `--force`, dan hasil audit bersih tersedia di [laporan security audit](../docs/security-audit.md). Perbaikan Express dilakukan pada versi patch/minor major yang sama, dites, dan disimpan dalam lockfile.
+Tabel severity awal, perubahan versi, alasan tidak memakai `--force`, dan hasil audit bersih tersedia di [laporan security audit](https://github.com/afrezz-ux/latihan-dependensi-build/blob/main/docs/security-audit.md). Perbaikan Express dilakukan pada versi patch/minor major yang sama, dites, dan disimpan dalam lockfile.
 
 ## 5. Refleksi dan Kesimpulan
 
 Lockfile, versi Node yang dipin, clean install, dan cache berbasis lockfile membuat build lebih konsisten. Audit harus menghasilkan keputusan terukur: perbaiki dependency yang terdampak tanpa menjalankan upgrade paksa secara membabi buta. Docker mengisolasi graph dependency antarservice, sementara CI memberi quality gate yang sama untuk setiap PR.
 
-Keterbatasan yang tersisa hanyalah lingkungan lokal tanpa Node 20/nvm dan Docker; validasi tersebut diarahkan ke GitHub Actions. Screenshot PNG autentik belum disertakan dan tidak diganti gambar buatan; tautan run, log teks, serta berkas konfigurasi disediakan sebagai bukti yang dapat diperiksa.
+Keterbatasan yang tersisa hanyalah lingkungan lokal tanpa Node 20/nvm dan Docker; validasi tersebut diarahkan ke GitHub Actions. Screenshot autentik PR, hasil CI, dan branch protection disertakan pada lampiran sebagai bukti visual tambahan.
+
+## 6. Lampiran Bukti
+
+Screenshot berikut merupakan tangkapan layar autentik dari repository dan GitHub Actions.
+
+### 6.1 PR #4
+
+![Ringkasan PR #4 yang sudah di-merge](bukti/01-pr4-overview-merged.png)
+
+### 6.2 CI gagal lalu berhasil
+
+![Riwayat Actions yang menunjukkan run gagal dan run berhasil](bukti/02-pr4-ci-gagal-berhasil.png)
+
+### 6.3 Semua pemeriksaan CI berhasil
+
+![Empat job CI berhasil pada PR #4](bukti/03-pr4-checks-lulus.png)
+
+### 6.4 Branch protection
+
+![Tampilan aturan branch protection untuk main](bukti/04-branch-protection-main.png)
+
+![Detail aturan PR dan status checks yang diwajibkan](bukti/05-branch-protection-status-checks.png)
